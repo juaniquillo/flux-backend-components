@@ -10,7 +10,7 @@ Build [Flux UI](https://fluxui.dev) interfaces from PHP. This package lets you c
 
 ## Requirements
 
-- PHP `^8.3`
+- PHP `^8.4`
 - Laravel 12 or 13
 - [Livewire Flux](https://fluxui.dev) `^2` (free edition components)
 
