@@ -10,17 +10,18 @@ use Illuminate\View\ComponentAttributeBag;
 use Juaniquillo\BackendComponents\Components\DefaultAttributeBag;
 use Juaniquillo\BackendComponents\Concerns\HasContent;
 use Juaniquillo\BackendComponents\Concerns\HasPath;
+use Juaniquillo\BackendComponents\Concerns\HasSlots;
 use Juaniquillo\BackendComponents\Concerns\IsBackendComponent;
 use Juaniquillo\BackendComponents\Themes\DefaultThemeManager;
 use Juaniquillo\BaseBackendComponent\Concerns\HasProps;
 use Juaniquillo\BaseBackendComponent\Concerns\HasSettings;
 use Juaniquillo\BaseBackendComponent\Concerns\IsThemeable;
-use Juaniquillo\BaseBackendComponent\Contracts\AttributeBag;
 use Juaniquillo\BaseBackendComponent\Contracts\BackendComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\ContentComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\PathComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\PropsComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\SettingsComponent;
+use Juaniquillo\BaseBackendComponent\Contracts\SlotsComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\ThemeComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\ThemeManager;
 
@@ -29,12 +30,13 @@ use function Juaniquillo\BaseBackendComponent\isBackedEnum;
 /**
  * @phpstan-import-type ComponentArray from BackendComponent
  */
-final class FluxBackendComponent implements BackendComponent, ContentComponent, Htmlable, PathComponent, PropsComponent, SettingsComponent, ThemeComponent
+final class FluxBackendComponent implements BackendComponent, ContentComponent, Htmlable, PathComponent, PropsComponent, SettingsComponent, SlotsComponent, ThemeComponent
 {
     use HasContent;
     use HasPath;
     use HasProps;
     use HasSettings;
+    use HasSlots;
     use IsBackendComponent;
     use IsThemeable;
 
@@ -66,7 +68,7 @@ final class FluxBackendComponent implements BackendComponent, ContentComponent, 
         return $name;
     }
 
-    public function getAttributeBag(): AttributeBag
+    public function getAttributeBag(): DefaultAttributeBag
     {
         return new DefaultAttributeBag(
             attributes: $this->getAttributes(),
@@ -75,6 +77,7 @@ final class FluxBackendComponent implements BackendComponent, ContentComponent, 
             path: $this->getComponentPath(),
             settings: $this->getSettings(),
             props: $this->getProps(),
+            slots: $this->processSlots(),
         );
     }
 
@@ -102,13 +105,15 @@ final class FluxBackendComponent implements BackendComponent, ContentComponent, 
     public function toHtml(): string
     {
         $path = $this->getComponentPath();
-        $attributes = $this->getAttributeBag()->getAttributesAndProps();
+        $bag = $this->getAttributeBag();
+        $attributes = $bag->getAttributesAndProps();
         $attributeBag = new ComponentAttributeBag($attributes);
         $content = $this->processContent();
 
         return \view(self::UTILITY_VIEW)
             ->with('path', $path)
             ->with('attributes', $attributeBag)
+            ->with('slots', $bag->getSlots())
             ->with('content', $content)
             ->render();
     }
