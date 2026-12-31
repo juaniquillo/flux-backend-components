@@ -132,6 +132,17 @@ $table = (new FluxBackendComponent(FluxComponentEnum::TABLE))
 
 Props merge into the rendered output (winning over attributes on collision) but stay out of `toArray()`, keeping exports JSON-safe and round-trippable.
 
+### Named slots
+
+Components whose templates read named slots (for example a modal's `trigger`) can be filled with `setSlot()`, `setSlots()`, or appended with `addToSlot()`. Slots are runtime-only like props: they stay out of `toArray()`.
+
+```php
+$modal = (new FluxBackendComponent(FluxComponentEnum::MODAL))
+    ->setAttribute('name', 'profile-modal')
+    ->setSlot('trigger', (new FluxBackendComponent(FluxComponentEnum::BUTTON))->setContent('Edit'))
+    ->setContent('Form fields…');
+```
+
 ### Tables
 
 `FluxUITableUtil` is a helper that builds a complete `<flux:table>` tree from plain head/body arrays, the fastest path for data-driven tables. Cells accept plain values, component instances, `CellBag` objects (for per-cell themes and attributes), or `['content' => …, 'theme' => …, 'attributes' => …]` arrays:
